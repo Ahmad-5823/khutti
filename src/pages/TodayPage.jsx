@@ -1,0 +1,122 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { MoonStar, CalendarClock } from 'lucide-react';
+import PageHeader from '../components/PageHeader.jsx';
+import DaySummary from '../components/DaySummary.jsx';
+import SectionCard from '../components/SectionCard.jsx';
+import ParkedBox from '../components/ParkedBox.jsx';
+import TaskFormSheet from '../components/TaskFormSheet.jsx';
+import TaskActionsSheet from '../components/TaskActionsSheet.jsx';
+import CloseDaySheet from '../components/CloseDaySheet.jsx';
+import SnoozeSheet from '../components/SnoozeSheet.jsx';
+import InstallBanner from '../components/InstallBanner.jsx';
+import { ACTIVE_SECTIONS } from '../logic/constants.js';
+import { isExpired } from '../logic/rollover.js';
+import { computeDayStats, computeTimeLoad } from '../logic/stats.js';
+import { dayLabel } from '../logic/dates.js';
+import { useApp, useActiveDay } from '../store/AppContext.jsx';
+import { useUI } from '../store/UIContext.jsx';
+
+const byAge = (a, b) => a.startDate.localeCompare(b.startDate) || a.createdAt.localeCompare(b.createdAt);
+
+export default function TodayPage({ addSignal }) {
+  const { state, actions } = useApp();
+  const { toast } = useUI();
+  const { day, isAhead } = useActiveDay();
+
+  const [form, setForm] = useState(null);
+  const [actionTask, setActionTask] = useState(null);
+  const [closing, setClosing] = useState(false);
+  const [snoozeTask, setSnoozeTask] = useState(null);
+  const lastSection = useRef('important');
+
+  // زر (+) في الشريط السفلي
+  useEffect(() => {
+    if (addSignal) setForm({ type: 'add', section: lastSection.current === 'parked' ? 'important' : lastSection.current });
+  }, [addSignal]);
+
+  const groups = useMemo(() => {
+    const result = { urgent: [], important: [], optional: [], parked: [] };
+    for (const task of state.tasks) {
+      const doneToday = task.status === 'done' && task.doneDate === day;
+      if (task.section === 'parked') {
+        if (task.status === 'open' || doneToday) result.parked.push(task);
+      } else if ((task.status === 'open' && !isExpired(task, day)) || doneToday) {
+        result[task.section].push(task);
+      }
+    }
+    Object.values(result).forEach((list) => list.sort(byAge));
+    return result;
+  }, [state.tasks, day]);
+
+  const stats = useMemo(() => computeDayStats(state.tasks, day), [state.tasks, day]);
+  const time = useMemo(() => computeTimeLoad(state.tasks, day), [state.tasks, day]);
+
+  const openAdd = (section) => {
+    lastSection.current = section;
+    setForm({ type: 'add', section });
+  };
+
+  const toggle = (task) => actions.toggleTask(task.id);
+
+  const remove = (task) => {
+    const removed = actions.deleteTask(task.id);
+    if (removed) {
+      toast('حُذفت المهمة', { action: { label: 'تراجع', onClick: () => actions.restoreTask(removed) } });
+    }
+  };
+
+  return (
+    <>
+      <PageHeader eyebrow={dayLabel(day)} title={isAhead ? 'خطة الغد' : 'اليوم'} />
+
+      <div className="flex flex-col gap-3">
+        <InstallBanner />
+
+        {isAhead && (
+          <div className="flex items-start gap-3 rounded-3xl bg-indigo-50 p-4 text-sm leading-relaxed text-indigo-900 dark:bg-indigo-400/10 dark:text-indigo-200">
+            <CalendarClock size={18} className="mt-0.5 shrink-0" />
+            <p>أغلقت يومك. هذه قائمة الغد: أضف ما تريد الآن، وستكون جاهزة عند استيقاظك.</p>
+          </div>
+        )}
+
+        <DaySummary stats={stats} time={time} />
+
+        {ACTIVE_SECTIONS.map((key) => (
+          <SectionCard
+            key={key}
+            sectionKey={key}
+            tasks={groups[key]}
+            onAdd={openAdd}
+            onToggle={toggle}
+            onOpen={setActionTask}
+          />
+        ))}
+
+        <ParkedBox tasks={groups.parked} onToggle={toggle} onOpen={setActionTask} onAdd={openAdd} />
+
+        {!isAhead && (
+          <button
+            type="button"
+            onClick={() => setClosing(true)}
+            className="card mt-1 flex items-center justify-center gap-2 py-4 text-sm font-semibold text-slate-700 transition active:scale-[0.99] dark:text-slate-200"
+          >
+            <MoonStar size={18} className="text-indigo-500 dark:text-indigo-300" />
+            إغلاق اليوم
+          </button>
+        )}
+      </div>
+
+      <TaskFormSheet mode={form} onClose={() => setForm(null)} />
+      <TaskActionsSheet
+        task={actionTask}
+        onClose={() => setActionTask(null)}
+        onToggle={toggle}
+        onEdit={(task) => setForm({ type: 'edit', task })}
+        onDelete={remove}
+        onSnooze={setSnoozeTask}
+      />
+      <SnoozeSheet task={snoozeTask} onClose={() => setSnoozeTask(null)} />
+      <CloseDaySheet open={closing} onClose={() => setClosing(false)} />
+    </>
+  );
+}

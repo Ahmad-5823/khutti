@@ -68,7 +68,7 @@ export default function DateChoice({ value, onChange, options, minDate, compact 
               className={`chip shrink-0 ${active ? 'chip-on' : 'chip-off'}`}
             >
               {option.title}
-              <span className={`ms-1.5 text-[11px] font-normal ${active ? 'opacity-75' : 'text-slate-400 dark:text-slate-500'}`}>
+              <span className={`ms-1.5 text-xs font-normal ${active ? 'opacity-75' : 'text-slate-500 dark:text-slate-400'}`}>
                 {weekdayInitial(option.date)}
               </span>
             </button>
@@ -99,7 +99,7 @@ export default function DateChoice({ value, onChange, options, minDate, compact 
               }`}
             >
               <span className="block text-sm font-semibold">{option.title}</span>
-              <span className={`block text-[11px] ${active ? 'opacity-80' : 'text-slate-400 dark:text-slate-500'}`}>
+              <span className={`block text-xs ${active ? 'opacity-80' : 'text-slate-500 dark:text-slate-400'}`}>
                 {option.subtitle}
               </span>
             </button>

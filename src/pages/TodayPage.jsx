@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MoonStar, CalendarClock } from 'lucide-react';
+import { MoonStar, CalendarClock, ChevronLeft, History } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
 import DaySummary from '../components/DaySummary.jsx';
 import SectionCard from '../components/SectionCard.jsx';
@@ -12,6 +12,8 @@ import InstallBanner from '../components/InstallBanner.jsx';
 import { ACTIVE_SECTIONS } from '../logic/constants.js';
 import { isExpired } from '../logic/rollover.js';
 import { computeDayStats, computeTimeLoad } from '../logic/stats.js';
+import { staleGoals, staleMilestones, staleWeekly } from '../logic/carryover.js';
+import { useShell } from '../shell.js';
 import { dayLabel } from '../logic/dates.js';
 import { useApp, useActiveDay } from '../store/AppContext.jsx';
 import { useUI } from '../store/UIContext.jsx';
@@ -51,6 +53,18 @@ export default function TodayPage({ addSignal }) {
   const stats = useMemo(() => computeDayStats(state.tasks, day), [state.tasks, day]);
   const time = useMemo(() => computeTimeLoad(state.tasks, day), [state.tasks, day]);
 
+  // ما ينتظر قراراً من فترات سابقة
+  const { goTo } = useShell();
+  const pending = useMemo(
+    () =>
+      [
+        { tab: 'week', label: 'أولويات أسبوعية', count: staleWeekly(state).length },
+        { tab: 'month', label: 'محطات شهرية', count: staleMilestones(state).length },
+        { tab: 'year', label: 'أهداف سنوية', count: staleGoals(state).length },
+      ].filter((p) => p.count > 0),
+    [state]
+  );
+
   const openAdd = (section) => {
     lastSection.current = section;
     setForm({ type: 'add', section });
@@ -76,6 +90,25 @@ export default function TodayPage({ addSignal }) {
           <div className="flex items-start gap-3 rounded-3xl bg-indigo-50 p-4 text-sm leading-relaxed text-indigo-900 dark:bg-indigo-400/10 dark:text-indigo-200">
             <CalendarClock size={18} className="mt-0.5 shrink-0" />
             <p>أغلقت يومك. هذه قائمة الغد: أضف ما تريد الآن، وستكون جاهزة عند استيقاظك.</p>
+          </div>
+        )}
+
+        {pending.length > 0 && (
+          <div className="card px-4 py-1.5">
+            {pending.map((p) => (
+              <button
+                key={p.tab}
+                type="button"
+                onClick={() => goTo(p.tab)}
+                className="flex min-h-[44px] w-full items-center gap-2.5 text-start text-sm text-slate-700 dark:text-slate-200"
+              >
+                <History size={16} className="shrink-0 text-amber-600 dark:text-amber-300" />
+                <span className="flex-1">
+                  {p.label} لم تكتمل، بانتظار قرارك ({p.count})
+                </span>
+                <ChevronLeft size={18} className="shrink-0 text-slate-400" />
+              </button>
+            ))}
           </div>
         )}
 

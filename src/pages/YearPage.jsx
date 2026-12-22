@@ -4,6 +4,8 @@ import PageHeader from '../components/PageHeader.jsx';
 import PeriodNav from '../components/PeriodNav.jsx';
 import Sheet from '../components/Sheet.jsx';
 import ActionSheet from '../components/ActionSheet.jsx';
+import CarryCard from '../components/CarryCard.jsx';
+import { staleGoals } from '../logic/carryover.js';
 import { ProgressBar, ProgressRing } from '../components/Progress.jsx';
 import { GOAL_COLORS, RULES } from '../logic/constants.js';
 import { yearOf } from '../logic/dates.js';
@@ -32,6 +34,13 @@ export default function YearPage({ addSignal }) {
   );
   const full = goals.length >= RULES.maxYearGoals;
   const average = goals.length ? goals.reduce((sum, g) => sum + progressMap[g.id].ratio, 0) / goals.length : 0;
+
+  const stale = useMemo(() => (year >= currentYear ? staleGoals(state, year) : []), [state, year, currentYear]);
+  const carry = (list) => {
+    const room = RULES.maxYearGoals - goals.length;
+    list.slice(0, Math.max(0, room)).forEach((g) => actions.carryGoal(g.id, year));
+    if (list.length > room) toast(`الحد الأقصى ${RULES.maxYearGoals} أهداف — ركّز على الأهم`);
+  };
 
   const openAdd = () => {
     if (full) {
@@ -91,6 +100,16 @@ export default function YearPage({ addSignal }) {
             </p>
           </div>
         </div>
+
+        <CarryCard
+          title={`أهداف ${year - 1} غير المكتملة`}
+          hint={`انقل ما يستحق إلى ${year}. يبقى الأصل محفوظاً في صفحة ${year - 1}.`}
+          items={stale.map((g) => ({ id: g.id, title: g.title, meta: `وصلت ${percent(goalProgress(g, state).ratio)}` }))}
+          moveLabel={`نقل إلى ${year}`}
+          onMove={(id) => carry(stale.filter((g) => g.id === id))}
+          onLeave={(id) => actions.updateGoal(id, { closed: true })}
+          onMoveAll={() => carry(stale)}
+        />
 
         {goals.length > 0 && goals.length < RULES.minYearGoals && (
           <div className="flex items-start gap-2.5 rounded-2xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800 dark:bg-amber-400/10 dark:text-amber-200">
@@ -186,7 +205,7 @@ function GoalCard({ goal, progress, state, onOpen }) {
           <span
             key={m.key}
             title={`الشهر ${m.index}`}
-            className="flex h-5 items-center justify-center rounded-md text-[9px] font-semibold"
+            className="flex h-5 items-center justify-center rounded-md text-[11px] font-semibold"
             style={
               m.count === 0
                 ? undefined
@@ -195,7 +214,7 @@ function GoalCard({ goal, progress, state, onOpen }) {
                   : { boxShadow: `inset 0 0 0 1.5px ${goal.color}`, color: goal.color }
             }
           >
-            <span className={m.count === 0 ? 'text-slate-300 dark:text-slate-600' : ''}>{m.index}</span>
+            <span className={m.count === 0 ? 'text-slate-400 dark:text-slate-500' : ''}>{m.index}</span>
           </span>
         ))}
       </div>

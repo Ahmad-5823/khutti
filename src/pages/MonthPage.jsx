@@ -4,6 +4,8 @@ import PageHeader from '../components/PageHeader.jsx';
 import PeriodNav from '../components/PeriodNav.jsx';
 import Sheet from '../components/Sheet.jsx';
 import ActionSheet from '../components/ActionSheet.jsx';
+import CarryCard from '../components/CarryCard.jsx';
+import { staleMilestones } from '../logic/carryover.js';
 import { ProgressBar, ProgressRing } from '../components/Progress.jsx';
 import { addMonths, monthLabel, monthName, monthOf, MONTH_NAMES } from '../logic/dates.js';
 import { milestoneProgress } from '../logic/progress.js';
@@ -28,6 +30,7 @@ export default function MonthPage({ addSignal }) {
     if (addSignal) setForm({ type: 'add' });
   }, [addSignal]);
 
+  const stale = useMemo(() => staleMilestones(state), [state]);
   const year = Number(month.slice(0, 4));
   const goals = useMemo(() => state.goals.filter((g) => g.year === year), [state.goals, year]);
   const milestones = useMemo(() => state.milestones.filter((m) => m.month === month), [state.milestones, month]);
@@ -68,6 +71,23 @@ export default function MonthPage({ addSignal }) {
           onToday={() => setMonth(currentMonth)}
           todayLabel="هذا الشهر"
         />
+
+        {month === currentMonth && (
+          <CarryCard
+            title="لم تكتمل من أشهر سابقة"
+            hint="قرّر: هل ما زالت محطة تستحق وقتك؟"
+            items={stale.map((m) => ({
+              id: m.id,
+              title: m.title,
+              meta: `${monthLabel(m.month)} · وصلت ${percent(milestoneProgress(m, state).ratio)}`,
+            }))}
+            moveLabel="لهذا الشهر"
+            onMove={(id) => actions.carryMilestone(id, currentMonth)}
+            onDone={(id) => actions.toggleMilestone(id)}
+            onLeave={(id) => actions.updateMilestone(id, { closed: true })}
+            onMoveAll={() => stale.forEach((m) => actions.carryMilestone(m.id, currentMonth))}
+          />
+        )}
 
         {goals.length === 0 ? (
           <div className="card flex flex-col items-center gap-3 px-6 py-8 text-center">
@@ -117,7 +137,7 @@ export default function MonthPage({ addSignal }) {
                   </button>
                 </header>
                 {items.length === 0 ? (
-                  <p className="px-4 pb-4 pt-1 text-sm text-slate-400 dark:text-slate-500">
+                  <p className="px-4 pb-4 pt-1 text-sm text-slate-500 dark:text-slate-400">
                     لا محطات لهذا الهدف في {monthName(month)}.
                   </p>
                 ) : (
@@ -228,7 +248,7 @@ function MilestoneRow({ milestone, color, progress, onToggle, onOpen }) {
           <span className="shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400">{percent(progress.ratio)}</span>
         </div>
         <ProgressBar value={progress.ratio} color={color} className="mt-2 h-1.5" />
-        <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+        <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
           {parts.length ? `مرتبط بها: ${parts.join(' · ')}` : 'اربط بها أولويات أسبوعية أو مهام يومية ليتحرك التقدم'}
         </p>
       </button>

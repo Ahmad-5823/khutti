@@ -25,7 +25,7 @@ export default function ActionSheet({ open, onClose, title, subtitle, actions = 
           >
             {action.icon && <span className="shrink-0 opacity-80">{action.icon}</span>}
             <span className="flex-1">{action.label}</span>
-            {action.hint && <span className="text-xs text-slate-400 dark:text-slate-500">{action.hint}</span>}
+            {action.hint && <span className="text-xs text-slate-500 dark:text-slate-400">{action.hint}</span>}
           </button>
         ))}
       </div>

@@ -113,7 +113,7 @@ function TaskMeta({ task, state }) {
       </span>
       <TaskBadge badge={badge} />
       {task.estimate && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-white/5 dark:text-slate-400">
+        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-white/5 dark:text-slate-400">
           <Clock size={11} />
           {formatMinutes(task.estimate)}
         </span>

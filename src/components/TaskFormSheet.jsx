@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import Sheet from './Sheet.jsx';
 import LinkSelect, { decodeLink, encodeLink } from './LinkSelect.jsx';
 import DateChoice, { quickDates } from './DateChoice.jsx';
@@ -24,6 +25,7 @@ export default function TaskFormSheet({ mode, onClose }) {
   const [estimate, setEstimate] = useState(null);
   const [link, setLink] = useState('');
   const [date, setDate] = useState(day);
+  const [more, setMore] = useState(false);
 
   const dateOptions = quickDates({
     activeDay: day,
@@ -41,12 +43,14 @@ export default function TaskFormSheet({ mode, onClose }) {
       setEstimate(mode.task.estimate);
       setLink(encodeLink(mode.task));
       setDate(snoozed ? mode.task.snoozeUntil : day);
+      setMore(Boolean(snoozed || mode.task.estimate || mode.task.goalId || mode.task.milestoneId));
     } else {
       setTitle('');
       setSection(mode.section || 'important');
       setEstimate(null);
       setLink('');
       setDate(day);
+      setMore(false);
       // تركيز سريع على حقل العنوان لإضافة المهمة خلال ثوانٍ
       window.setTimeout(() => inputRef.current?.focus(), 80);
     }
@@ -130,7 +134,20 @@ export default function TaskFormSheet({ mode, onClose }) {
           </p>
         </div>
 
-        {section !== 'parked' && (
+        <button
+          type="button"
+          onClick={() => setMore((v) => !v)}
+          aria-expanded={more}
+          className="-my-1 flex min-h-[44px] items-center justify-between text-sm font-semibold text-slate-600 dark:text-slate-300"
+        >
+          <span>
+            {more ? 'خيارات أقل' : 'خيارات أكثر'}
+            {!more && <span className="ms-2 text-xs font-normal text-slate-500 dark:text-slate-400">التاريخ، الوقت، الهدف</span>}
+          </span>
+          <ChevronDown size={18} className={`transition-transform ${more ? 'rotate-180' : ''}`} />
+        </button>
+
+        {more && section !== 'parked' && (
           <div>
             <span className="label">اليوم</span>
             <DateChoice value={date} onChange={setDate} options={dateOptions} minDate={day} compact />
@@ -142,6 +159,7 @@ export default function TaskFormSheet({ mode, onClose }) {
           </div>
         )}
 
+        {more && (
         <div>
           <span className="label">الوقت التقديري (اختياري)</span>
           <div className="flex gap-2 overflow-x-auto scrollbar-none">
@@ -158,8 +176,11 @@ export default function TaskFormSheet({ mode, onClose }) {
             ))}
           </div>
         </div>
+        )}
 
-        <LinkSelect value={link} onChange={setLink} referenceDate={state.lastActiveDate} label="ربط بهدف (اختياري)" />
+        {more && (
+          <LinkSelect value={link} onChange={setLink} referenceDate={state.lastActiveDate} label="ربط بهدف (اختياري)" />
+        )}
       </form>
     </Sheet>
   );

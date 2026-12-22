@@ -10,12 +10,12 @@ export default function PeriodNav({ label, onPrev, onNext, isCurrent, onToday, t
       <div className="flex min-w-0 flex-1 flex-col items-center">
         <p className="truncate text-[15px] font-semibold text-slate-900 dark:text-white">{label}</p>
         {isCurrent ? (
-          <span className="text-[11px] font-medium text-brand-600 dark:text-brand-300">{todayLabel}</span>
+          <span className="text-xs font-medium text-brand-600 dark:text-brand-300">{todayLabel}</span>
         ) : (
           <button
             type="button"
             onClick={onToday}
-            className="text-[11px] font-semibold text-slate-500 underline underline-offset-4 dark:text-slate-400"
+            className="text-xs font-semibold text-slate-500 underline underline-offset-4 dark:text-slate-400"
           >
             العودة إلى {todayLabel}
           </button>

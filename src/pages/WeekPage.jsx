@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Send, Pencil, Trash2, CalendarPlus, CalendarClock, Plus, Sun } from 'lucide-react';
+import { Check, Send, Pencil, Trash2, CalendarPlus, CalendarClock, History, Plus, Sun } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
 import PeriodNav from '../components/PeriodNav.jsx';
 import Sheet from '../components/Sheet.jsx';
 import ActionSheet from '../components/ActionSheet.jsx';
+import CarryCard from '../components/CarryCard.jsx';
+import HistorySheet from '../components/HistorySheet.jsx';
 import GoalTag from '../components/GoalTag.jsx';
 import LinkSelect, { decodeLink, encodeLink } from '../components/LinkSelect.jsx';
 import { ProgressBar, ProgressRing } from '../components/Progress.jsx';
 import { ACTIVE_SECTIONS, SECTIONS, SECTION_ORDER } from '../logic/constants.js';
 import { addDays, dayLabel, weekRangeLabel, weekStartOf, weekdayInitial } from '../logic/dates.js';
 import { computeWeekStats } from '../logic/stats.js';
+import { staleWeekly } from '../logic/carryover.js';
 import { resolveLink } from '../logic/progress.js';
 import { percent } from '../logic/format.js';
 import { useApp, useActiveDay } from '../store/AppContext.jsx';
@@ -26,6 +29,9 @@ export default function WeekPage({ addSignal }) {
   const [form, setForm] = useState(null);
   const [menuItem, setMenuItem] = useState(null);
   const [sendItem, setSendItem] = useState(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const stale = useMemo(() => staleWeekly(state), [state]);
+  const moveHere = (id) => actions.updateWeekly(id, { weekStart: currentWeek, closed: false });
 
   useEffect(() => setWeekStart(currentWeek), [currentWeek]);
   useEffect(() => {
@@ -89,13 +95,26 @@ export default function WeekPage({ addSignal }) {
           todayLabel="هذا الأسبوع"
         />
 
-        <WeekSummary stats={stats} activeDay={day} />
+        {weekStart === currentWeek && (
+          <CarryCard
+            title="لم تكتمل من أسابيع سابقة"
+            hint="قرّر: هل ما زالت أولوية؟"
+            items={stale.map((w) => ({ id: w.id, title: w.title, meta: weekRangeLabel(w.weekStart) }))}
+            moveLabel="لهذا الأسبوع"
+            onMove={moveHere}
+            onDone={(id) => actions.toggleWeekly(id)}
+            onLeave={(id) => actions.updateWeekly(id, { closed: true })}
+            onMoveAll={() => stale.forEach((w) => moveHere(w.id))}
+          />
+        )}
+
+        <WeekSummary stats={stats} activeDay={day} onHistory={() => setHistoryOpen(true)} />
 
         <section className="card overflow-hidden">
           <header className="flex items-center gap-2 px-4 pb-1 pt-3.5">
             <h2 className="text-[15px] font-semibold text-slate-900 dark:text-white">أولويات الأسبوع</h2>
             {items.length > 0 && (
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500 dark:bg-white/5 dark:text-slate-400">
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500 dark:bg-white/5 dark:text-slate-400">
                 {stats.priorities.done}/{stats.priorities.total}
               </span>
             )}
@@ -147,7 +166,7 @@ export default function WeekPage({ addSignal }) {
                   <li key={task.id} className="flex items-center gap-2.5 py-1">
                     <span className={`h-2 w-2 shrink-0 rounded-full ${section.dot}`} />
                     <span className="min-w-0 flex-1 truncate text-sm text-slate-700 dark:text-slate-200">{task.title}</span>
-                    <span className="shrink-0 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    <span className="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">
                       {dayLabel(task.snoozeUntil)}
                     </span>
                   </li>
@@ -157,6 +176,8 @@ export default function WeekPage({ addSignal }) {
           </section>
         )}
       </div>
+
+      <HistorySheet open={historyOpen} onClose={() => setHistoryOpen(false)} />
 
       <WeeklyFormSheet
         mode={form}
@@ -187,7 +208,7 @@ export default function WeekPage({ addSignal }) {
                   icon: <CalendarPlus size={18} />,
                   label: 'نقل للأسبوع القادم',
                   onClick: () => {
-                    actions.updateWeekly(menuItem.id, { weekStart: addDays(weekStart, 7) });
+                    actions.updateWeekly(menuItem.id, { weekStart: addDays(weekStart, 7), closed: false });
                     toast('نُقلت للأسبوع القادم');
                   },
                 },
@@ -264,7 +285,7 @@ function WeeklyRow({ item, state, canSend, onToggle, onSend, onOpen }) {
             <GoalTag goal={goal} milestone={milestone} />
             {inToday && (
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${SECTIONS[sent.section].soft} ${SECTIONS[sent.section].text}`}
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${SECTIONS[sent.section].soft} ${SECTIONS[sent.section].text}`}
               >
                 <Sun size={11} />
                 في اليوم · {SECTIONS[sent.section].label}
@@ -277,7 +298,7 @@ function WeeklyRow({ item, state, canSend, onToggle, onSend, onOpen }) {
         <button
           type="button"
           onClick={onSend}
-          className="flex shrink-0 items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1.5 text-[11px] font-bold text-brand-700 active:scale-95 dark:bg-brand-400/10 dark:text-brand-300"
+          className="flex shrink-0 items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1.5 text-xs font-bold text-brand-700 active:scale-95 dark:bg-brand-400/10 dark:text-brand-300"
         >
           <Send size={12} />
           لليوم
@@ -287,7 +308,7 @@ function WeeklyRow({ item, state, canSend, onToggle, onSend, onOpen }) {
   );
 }
 
-function WeekSummary({ stats, activeDay }) {
+function WeekSummary({ stats, activeDay, onHistory }) {
   return (
     <div className="card p-4">
       <div className="flex items-center gap-4">
@@ -338,8 +359,8 @@ function WeekSummary({ stats, activeDay }) {
                 )}
               </div>
               <span
-                className={`text-[10px] font-semibold ${
-                  active ? 'text-brand-700 dark:text-brand-300' : 'text-slate-400 dark:text-slate-500'
+                className={`text-[11px] font-semibold ${
+                  active ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 {weekdayInitial(entry.day)}
@@ -348,6 +369,10 @@ function WeekSummary({ stats, activeDay }) {
           );
         })}
       </div>
+      <button type="button" className="btn-soft mt-4 w-full" onClick={onHistory}>
+        <History size={16} />
+        سجل الأيام
+      </button>
     </div>
   );
 }

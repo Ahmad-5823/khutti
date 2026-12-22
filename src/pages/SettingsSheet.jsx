@@ -238,7 +238,7 @@ export default function SettingsSheet({ open, onClose }) {
         </button>
       </Group>
 
-      <p className="pb-2 text-center text-[11px] text-slate-400 dark:text-slate-500">خطّتي · الإصدار 1.0.0</p>
+      <p className="pb-2 text-center text-xs text-slate-500 dark:text-slate-400">خطّتي · الإصدار 1.1.0</p>
     </Sheet>
   );
 }

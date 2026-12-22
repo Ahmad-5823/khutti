@@ -19,7 +19,7 @@ export default function DaySummary({ stats, time }) {
           <p className="text-base font-bold text-slate-900 dark:text-white">{formatMinutes(time.total)}</p>
         </div>
         <ProgressBar value={time.total ? time.done / time.total : 0} className="mt-2 h-1.5" />
-        <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+        <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
           {stats.total ? `أنجزت ${stats.done} من ${stats.total}` : 'لا مهام بعد'}
           {time.total > 0 && ` · المتبقي ${formatMinutes(time.remaining)}`}
           {time.unestimated > 0 && ` · ${time.unestimated} بلا تقدير`}

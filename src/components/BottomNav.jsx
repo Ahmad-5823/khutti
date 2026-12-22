@@ -20,8 +20,8 @@ function TabButton({ tab, active, onSelect }) {
     <button
       type="button"
       onClick={() => onSelect(tab.id)}
-      className={`flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
-        active ? 'text-brand-700 dark:text-brand-300' : 'text-slate-400 dark:text-slate-500'
+      className={`flex h-full flex-col items-center justify-center gap-1 text-xs font-semibold transition ${
+        active ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'
       }`}
       aria-current={active ? 'page' : undefined}
     >

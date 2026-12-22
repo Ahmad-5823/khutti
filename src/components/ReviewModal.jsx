@@ -109,7 +109,7 @@ export default function ReviewModal() {
               return (
                 <li key={task.id} className="flex items-center justify-between gap-2">
                   <span className="min-w-0 flex-1 truncate text-sm text-slate-700 dark:text-slate-200">{task.title}</span>
-                  <span className={`inline-flex items-center gap-1 text-[11px] font-semibold ${section.text}`}>
+                  <span className={`inline-flex items-center gap-1 text-xs font-semibold ${section.text}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${section.dot}`} />
                     {section.label}
                   </span>
@@ -178,7 +178,7 @@ function ExpiredCard({ task, day, state, actions, onDelete }) {
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-slate-800 dark:text-slate-100">{task.title}</p>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">{reason}</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">{reason}</span>
             <GoalTag goal={goal} milestone={milestone} />
           </div>
         </div>

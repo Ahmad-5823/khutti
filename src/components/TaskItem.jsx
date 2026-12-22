@@ -17,7 +17,7 @@ const BADGE_TONES = {
 export function TaskBadge({ badge }) {
   if (!badge) return null;
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${BADGE_TONES[badge.tone]}`}>
+    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${BADGE_TONES[badge.tone]}`}>
       {badge.label}
     </span>
   );
@@ -58,14 +58,14 @@ export default function TaskItem({ task, onToggle, onOpen }) {
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <TaskBadge badge={badge} />
             {task.estimate && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-white/5 dark:text-slate-400">
+              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-white/5 dark:text-slate-400">
                 <Clock size={11} />
                 {formatMinutes(task.estimate)}
               </span>
             )}
             <GoalTag goal={goal} milestone={milestone} />
             {fromWeekly && (
-              <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700 dark:bg-brand-400/10 dark:text-brand-300">
+              <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-400/10 dark:text-brand-300">
                 من الأسبوع
               </span>
             )}

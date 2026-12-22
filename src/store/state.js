@@ -51,6 +51,9 @@ export function normalizeState(raw, today) {
       title: g.title,
       year: Number(g.year) || Number(lastActiveDate.slice(0, 4)),
       color: isStr(g.color) ? g.color : GOAL_COLORS[i % GOAL_COLORS.length],
+      carriedFrom: orNull(g.carriedFrom),
+      finalRatio: typeof g.finalRatio === 'number' ? Math.min(1, Math.max(0, g.finalRatio)) : null,
+      closed: Boolean(g.closed),
       createdAt: g.createdAt || new Date().toISOString(),
     }));
   const goalIds = new Set(goals.map((g) => g.id));
@@ -63,6 +66,7 @@ export function normalizeState(raw, today) {
       goalId: goalIds.has(m.goalId) ? m.goalId : null,
       month: typeof m.month === 'string' && MONTH_RE.test(m.month) ? m.month : lastActiveDate.slice(0, 7),
       done: Boolean(m.done),
+      closed: Boolean(m.closed),
       createdAt: m.createdAt || new Date().toISOString(),
     }));
   const milestoneIds = new Set(milestones.map((m) => m.id));
@@ -103,6 +107,7 @@ export function normalizeState(raw, today) {
       weekStart: isDate(w.weekStart) ? w.weekStart : lastActiveDate,
       milestoneId: milestoneIds.has(w.milestoneId) ? w.milestoneId : null,
       done: Boolean(w.done),
+      closed: Boolean(w.closed),
       sentTaskId: taskIds.has(w.sentTaskId) ? w.sentTaskId : null,
       createdAt: w.createdAt || new Date().toISOString(),
     }));

@@ -1,6 +1,7 @@
 import { addDays, weekStartOf } from '../logic/dates.js';
 import { startNewDay, isSnoozed } from '../logic/rollover.js';
 import { SECTION_ORDER, ACTIVE_SECTIONS } from '../logic/constants.js';
+import { carryGoal, carryMilestone } from '../logic/carryover.js';
 import { createInitialState } from './state.js';
 
 /*
@@ -178,7 +179,7 @@ export function reducer(state, action) {
           ...state,
           tasks,
           weekly: state.weekly.map((w) =>
-            w.id === origin.id ? { ...w, weekStart, sentTaskId: null, done: false } : w
+            w.id === origin.id ? { ...w, weekStart, sentTaskId: null, done: false, closed: false } : w
           ),
         };
       }
@@ -317,6 +318,9 @@ export function reducer(state, action) {
       return next;
     }
 
+    case 'MILESTONE_CARRY':
+      return carryMilestone(state, action.id, action.month, action.goalCopyId, action.now);
+
     case 'MILESTONE_TOGGLE':
       return {
         ...state,
@@ -342,6 +346,9 @@ export function reducer(state, action) {
       };
       return { ...state, goals: [...state.goals, goal] };
     }
+
+    case 'GOAL_CARRY':
+      return carryGoal(state, action.id, action.year, action.copyId, action.now).state;
 
     case 'GOAL_UPDATE': {
       const patch = { ...action.patch };

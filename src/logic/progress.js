@@ -19,6 +19,7 @@ export function milestoneProgress(milestone, state) {
 }
 
 export function goalProgress(goal, state) {
+  // هدف انتهت سنته ونُقل إلى سنة جديدة: نسبته النهائية ثابتة (finalRatio)
   const milestones = state.milestones.filter((m) => m.goalId === goal.id);
   const direct = state.tasks.filter(
     (task) => task.goalId === goal.id && !task.milestoneId && !task.weeklyId
@@ -30,7 +31,7 @@ export function goalProgress(goal, state) {
     direct.filter((task) => task.status === 'done').length;
 
   return {
-    ratio: units ? sum / units : 0,
+    ratio: goal.finalRatio != null ? goal.finalRatio : units ? sum / units : 0,
     milestones: milestones.length,
     milestonesDone: milestoneRatios.filter((r) => r >= 1).length,
     directTasks: direct.length,

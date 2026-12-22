@@ -17,7 +17,7 @@ export default function SectionCard({ sectionKey, tasks, onAdd, onToggle, onOpen
           {section.label}
         </h2>
         {tasks.length > 0 && (
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500 dark:bg-white/5 dark:text-slate-400">
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500 dark:bg-white/5 dark:text-slate-400">
             {done.length}/{tasks.length}
           </span>
         )}

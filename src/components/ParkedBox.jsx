@@ -50,14 +50,14 @@ export default function ParkedBox({ tasks, onToggle, onOpen, onAdd }) {
       {expanded && (
         <div className="animate-fade-in px-1 pb-2">
           {tasks.length === 0 && (
-            <p className="px-4 pb-3 text-sm text-slate-400 dark:text-slate-500">
+            <p className="px-4 pb-3 text-sm text-slate-500 dark:text-slate-400">
               الصندوق فارغ. المهام المؤجلة أو المستبعدة تظهر هنا.
             </p>
           )}
 
           {scheduled.length > 0 && (
             <>
-              <p className="px-4 pb-0.5 pt-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-300">
+              <p className="px-4 pb-0.5 pt-1 text-xs font-bold text-indigo-600 dark:text-indigo-300">
                 مجدولة لتاريخ — تعود وحدها
               </p>
               <ul>
@@ -71,7 +71,7 @@ export default function ParkedBox({ tasks, onToggle, onOpen, onAdd }) {
           {others.length > 0 && (
             <>
               {scheduled.length > 0 && (
-                <p className="px-4 pb-0.5 pt-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                <p className="px-4 pb-0.5 pt-2 text-xs font-bold text-slate-500 dark:text-slate-400">
                   مؤجلة / مستبعدة بلا موعد
                 </p>
               )}

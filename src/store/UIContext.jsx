@@ -23,7 +23,11 @@ export function UIProvider({ children }) {
     (message, options = {}) => {
       const id = `${Date.now()}-${Math.random()}`;
       const duration = options.duration ?? (options.action ? 5000 : 2600);
-      setToasts((list) => [...list.slice(-2), { id, message, action: options.action || null }]);
+      setToasts((list) => [
+        // إشعار واحد في كل مرة، مع إبقاء الإشعار الدائم (تحديث التطبيق)
+        ...list.filter((t) => t.sticky),
+        { id, message, action: options.action || null, sticky: duration === Infinity },
+      ]);
       if (duration !== Infinity) {
         timers.current.set(
           id,
@@ -55,7 +59,7 @@ export function UIProvider({ children }) {
     <UIContext.Provider value={{ toast, confirm, dismissToast }}>
       {children}
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-[70] flex flex-col items-center gap-2 px-4">
+      <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[70] flex flex-col items-center gap-2 px-4">
         {toasts.map((t) => (
           <div
             key={t.id}

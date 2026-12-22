@@ -98,12 +98,15 @@ export function AppProvider({ children }) {
       // الشهر
       addMilestone: (milestone) => dispatch({ type: 'MILESTONE_ADD', id: uid(), milestone, now: nowIso() }),
       updateMilestone: (id, patch) => dispatch({ type: 'MILESTONE_UPDATE', id, patch }),
+      carryMilestone: (id, month) =>
+        dispatch({ type: 'MILESTONE_CARRY', id, month, goalCopyId: uid(), now: nowIso() }),
       toggleMilestone: (id) => dispatch({ type: 'MILESTONE_TOGGLE', id }),
       deleteMilestone: (id) => dispatch({ type: 'MILESTONE_DELETE', id }),
 
       // السنة
       addGoal: (goal) => dispatch({ type: 'GOAL_ADD', id: uid(), goal, now: nowIso() }),
       updateGoal: (id, patch) => dispatch({ type: 'GOAL_UPDATE', id, patch }),
+      carryGoal: (id, year) => dispatch({ type: 'GOAL_CARRY', id, year, copyId: uid(), now: nowIso() }),
       deleteGoal: (id) => dispatch({ type: 'GOAL_DELETE', id }),
 
       // الإعدادات والبيانات

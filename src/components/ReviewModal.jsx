@@ -166,7 +166,7 @@ function ExpiredCard({ task, day, state, actions, onDelete }) {
   const isImportant = task.section === 'important';
   const reason = isImportant
     ? `هامة مضى عليها ${daysPhrase(age)} دون إنجاز`
-    : `غير هامة أنهت مهلة الأيام الثلاثة`;
+    : 'أنهت مهلة الأيام الثلاثة';
 
   const btn =
     'flex flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-semibold transition active:scale-[0.97]';
@@ -209,7 +209,7 @@ function ExpiredCard({ task, day, state, actions, onDelete }) {
               onClick={() => actions.moveTask(task.id, 'parked')}
             >
               <Archive size={14} />
-              استبعاد
+              لاحقاً
             </button>
           </>
         ) : (
@@ -220,7 +220,7 @@ function ExpiredCard({ task, day, state, actions, onDelete }) {
               onClick={() => actions.moveTask(task.id, 'parked')}
             >
               <Archive size={14} />
-              نقل للمؤجل (مقترح)
+              نقل إلى «لاحقاً» (مقترح)
             </button>
             <button
               type="button"

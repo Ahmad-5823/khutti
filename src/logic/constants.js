@@ -15,7 +15,7 @@ export const SECTIONS = {
   urgent: {
     id: 'urgent',
     label: 'عاجل',
-    hint: 'يجب إنجازه اليوم — يُرحَّل تلقائياً حتى يُنجز',
+    hint: 'يُرحَّل كل يوم حتى يُنجز',
     dot: 'bg-rose-500 dark:bg-rose-400',
     text: 'text-rose-700 dark:text-rose-300',
     soft: 'bg-rose-50 dark:bg-rose-400/10',
@@ -28,7 +28,7 @@ export const SECTIONS = {
   important: {
     id: 'important',
     label: 'هام',
-    hint: 'اليوم، ويُمنح فرصة واحدة فقط ليوم الغد',
+    hint: 'اليوم، وفرصة واحدة غداً',
     dot: 'bg-amber-500 dark:bg-amber-400',
     text: 'text-amber-700 dark:text-amber-300',
     soft: 'bg-amber-50 dark:bg-amber-400/10',
@@ -40,8 +40,8 @@ export const SECTIONS = {
   },
   optional: {
     id: 'optional',
-    label: 'غير هام',
-    hint: 'عند توفر وقت إضافي — مهلة 3 أيام',
+    label: 'إن توفّر وقت',
+    hint: 'مهلة 3 أيام',
     dot: 'bg-sky-500 dark:bg-sky-400',
     text: 'text-sky-700 dark:text-sky-300',
     soft: 'bg-sky-50 dark:bg-sky-400/10',
@@ -53,7 +53,7 @@ export const SECTIONS = {
   },
   parked: {
     id: 'parked',
-    label: 'غير عاجل وغير هام',
+    label: 'لاحقاً',
     short: 'مؤجل / مستبعد',
     hint: 'مهام مؤجلة ليوم آخر أو مستبعدة',
     dot: 'bg-slate-400 dark:bg-slate-500',

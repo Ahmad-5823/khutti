@@ -108,8 +108,6 @@ export default function WeekPage({ addSignal }) {
           />
         )}
 
-        <WeekSummary stats={stats} activeDay={day} onHistory={() => setHistoryOpen(true)} />
-
         <section className="card overflow-hidden">
           <header className="flex items-center gap-2 px-4 pb-1 pt-3.5">
             <h2 className="text-[15px] font-semibold text-slate-900 dark:text-white">أولويات الأسبوع</h2>
@@ -175,6 +173,8 @@ export default function WeekPage({ addSignal }) {
             </ul>
           </section>
         )}
+
+        <WeekSummary stats={stats} activeDay={day} onHistory={() => setHistoryOpen(true)} />
       </div>
 
       <HistorySheet open={historyOpen} onClose={() => setHistoryOpen(false)} />
@@ -329,7 +329,7 @@ function WeekSummary({ stats, activeDay, onHistory }) {
           const section = SECTIONS[key];
           return (
             <div key={key} className="flex items-center gap-3">
-              <span className="w-16 shrink-0 text-xs font-medium text-slate-600 dark:text-slate-300">{section.label}</span>
+              <span className="w-20 shrink-0 text-xs font-medium text-slate-600 dark:text-slate-300">{section.label}</span>
               <ProgressBar value={total ? done / total : 0} barClass={section.bar} className="h-2 flex-1" />
               <span className="w-10 shrink-0 text-end text-xs text-slate-500 dark:text-slate-400">
                 {total ? percent(done / total) : '—'}

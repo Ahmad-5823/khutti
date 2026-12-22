@@ -114,7 +114,7 @@ export default function HistorySheet({ open, onClose }) {
                   if (!total) return null;
                   return (
                     <div key={key} className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
-                      <span className="w-14 shrink-0">{SECTIONS[key].label}</span>
+                      <span className="w-20 shrink-0">{SECTIONS[key].label}</span>
                       <ProgressBar value={done / total} barClass={SECTIONS[key].bar} className="h-1.5 flex-1" />
                       <span className="w-8 shrink-0 text-end">
                         {done}/{total}

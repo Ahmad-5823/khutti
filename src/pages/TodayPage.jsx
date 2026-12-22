@@ -20,6 +20,27 @@ import { useUI } from '../store/UIContext.jsx';
 
 const byAge = (a, b) => a.startDate.localeCompare(b.startDate) || a.createdAt.localeCompare(b.createdAt);
 
+const EVENING_HOUR = 20;
+const isEvening = (dayStartHour) => {
+  const hour = new Date().getHours();
+  return hour >= EVENING_HOUR || hour < dayStartHour;
+};
+
+function useEvening(dayStartHour) {
+  const [evening, setEvening] = useState(() => isEvening(dayStartHour));
+  useEffect(() => {
+    const update = () => setEvening(isEvening(dayStartHour));
+    update();
+    const timer = window.setInterval(update, 60 * 1000);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, [dayStartHour]);
+  return evening;
+}
+
 export default function TodayPage({ addSignal }) {
   const { state, actions } = useApp();
   const { toast } = useUI();
@@ -79,6 +100,23 @@ export default function TodayPage({ addSignal }) {
     }
   };
 
+  // "إغلاق اليوم": أعلى الصفحة مساءً (من 8 حتى بداية اليوم الجديد)، وأسفلها نهاراً
+  const evening = useEvening(state.settings.dayStartHour);
+  const closeButton = (
+    <button
+      type="button"
+      onClick={() => setClosing(true)}
+      className={`flex min-h-[52px] items-center justify-center gap-2 rounded-3xl text-sm font-semibold transition active:scale-[0.99] ${
+        evening
+          ? 'bg-indigo-600 text-white dark:bg-indigo-500'
+          : 'card text-slate-700 dark:text-slate-200'
+      }`}
+    >
+      <MoonStar size={18} className={evening ? '' : 'text-indigo-500 dark:text-indigo-300'} />
+      إغلاق اليوم
+    </button>
+  );
+
   return (
     <>
       <PageHeader eyebrow={dayLabel(day)} title={isAhead ? 'خطة الغد' : 'اليوم'} />
@@ -92,6 +130,21 @@ export default function TodayPage({ addSignal }) {
             <p>أغلقت يومك. هذه قائمة الغد: أضف ما تريد الآن، وستكون جاهزة عند استيقاظك.</p>
           </div>
         )}
+
+        {!isAhead && evening && closeButton}
+
+        <DaySummary stats={stats} time={time} />
+
+        {ACTIVE_SECTIONS.map((key) => (
+          <SectionCard
+            key={key}
+            sectionKey={key}
+            tasks={groups[key]}
+            onAdd={openAdd}
+            onToggle={toggle}
+            onOpen={setActionTask}
+          />
+        ))}
 
         {pending.length > 0 && (
           <div className="card px-4 py-1.5">
@@ -112,31 +165,9 @@ export default function TodayPage({ addSignal }) {
           </div>
         )}
 
-        <DaySummary stats={stats} time={time} />
-
-        {ACTIVE_SECTIONS.map((key) => (
-          <SectionCard
-            key={key}
-            sectionKey={key}
-            tasks={groups[key]}
-            onAdd={openAdd}
-            onToggle={toggle}
-            onOpen={setActionTask}
-          />
-        ))}
-
         <ParkedBox tasks={groups.parked} onToggle={toggle} onOpen={setActionTask} onAdd={openAdd} />
 
-        {!isAhead && (
-          <button
-            type="button"
-            onClick={() => setClosing(true)}
-            className="card mt-1 flex items-center justify-center gap-2 py-4 text-sm font-semibold text-slate-700 transition active:scale-[0.99] dark:text-slate-200"
-          >
-            <MoonStar size={18} className="text-indigo-500 dark:text-indigo-300" />
-            إغلاق اليوم
-          </button>
-        )}
+        {!isAhead && !evening && closeButton}
       </div>
 
       <TaskFormSheet mode={form} onClose={() => setForm(null)} />

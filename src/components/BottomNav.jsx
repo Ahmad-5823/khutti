@@ -14,7 +14,7 @@ const ADD_LABELS = {
   year: 'هدف سنوي جديد',
 };
 
-function TabButton({ tab, active, onSelect }) {
+function TabButton({ tab, active, onSelect, pending }) {
   const Icon = tab.icon;
   return (
     <button
@@ -26,11 +26,12 @@ function TabButton({ tab, active, onSelect }) {
       aria-current={active ? 'page' : undefined}
     >
       <span
-        className={`flex h-8 w-14 items-center justify-center rounded-full transition ${
+        className={`relative flex h-8 w-14 items-center justify-center rounded-full transition ${
           active ? 'bg-brand-50 dark:bg-brand-400/10' : ''
         }`}
       >
         <Icon size={21} strokeWidth={active ? 2.3 : 1.9} />
+        {pending?.[tab.id] && <span className="absolute end-3 top-1 h-2 w-2 rounded-full bg-amber-500" />}
       </span>
       {tab.label}
     </button>
@@ -38,12 +39,12 @@ function TabButton({ tab, active, onSelect }) {
 }
 
 // شريط سفلي ثابت + زر الإضافة في المنتصف (يصل إليه الإبهام بسهولة بأي يد)
-export default function BottomNav({ tab, onSelect, onAdd }) {
+export default function BottomNav({ tab, onSelect, onAdd, pending }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-black/5 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg dark:border-white/5 dark:bg-ink-850/90">
       <div className="mx-auto grid h-[68px] max-w-md grid-cols-5 items-center">
-        <TabButton tab={TABS[0]} active={tab === TABS[0].id} onSelect={onSelect} />
-        <TabButton tab={TABS[1]} active={tab === TABS[1].id} onSelect={onSelect} />
+        <TabButton tab={TABS[0]} active={tab === TABS[0].id} onSelect={onSelect} pending={pending} />
+        <TabButton tab={TABS[1]} active={tab === TABS[1].id} onSelect={onSelect} pending={pending} />
         <div className="flex justify-center">
           <button
             type="button"
@@ -54,8 +55,8 @@ export default function BottomNav({ tab, onSelect, onAdd }) {
             <Plus size={28} strokeWidth={2.4} />
           </button>
         </div>
-        <TabButton tab={TABS[2]} active={tab === TABS[2].id} onSelect={onSelect} />
-        <TabButton tab={TABS[3]} active={tab === TABS[3].id} onSelect={onSelect} />
+        <TabButton tab={TABS[2]} active={tab === TABS[2].id} onSelect={onSelect} pending={pending} />
+        <TabButton tab={TABS[3]} active={tab === TABS[3].id} onSelect={onSelect} pending={pending} />
       </div>
     </nav>
   );

@@ -123,7 +123,7 @@ export default function TaskFormSheet({ mode, onClose }) {
                   aria-pressed={active}
                 >
                   <span className={`h-2.5 w-2.5 rounded-full ${s.dot} ${active ? '' : 'opacity-60'}`} />
-                  {key === 'parked' ? 'مؤجل' : s.label}
+                  {s.label}
                 </button>
               );
             })}
@@ -153,7 +153,7 @@ export default function TaskFormSheet({ mode, onClose }) {
             <DateChoice value={date} onChange={setDate} options={dateOptions} minDate={day} compact />
             {scheduled && (
               <p className="mt-2 text-xs leading-relaxed text-indigo-700 dark:text-indigo-300">
-                ستنتظر في صندوق المؤجل، وتظهر وحدها في {dayLabel(date)} ضمن «{SECTIONS[section].label}».
+                ستنتظر في صندوق «لاحقاً»، وتظهر وحدها في {dayLabel(date)} ضمن «{SECTIONS[section].label}».
               </p>
             )}
           </div>

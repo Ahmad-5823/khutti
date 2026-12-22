@@ -86,7 +86,7 @@ export function normalizeState(raw, today) {
         goalId: goalIds.has(t.goalId) ? t.goalId : null,
         milestoneId: milestoneIds.has(t.milestoneId) ? t.milestoneId : null,
         weeklyId: orNull(t.weeklyId),
-        // التأجيل لتاريخ محدد (المهمة في صندوق المؤجل حتى snoozeUntil ثم تعود إلى returnSection)
+        // التأجيل لتاريخ محدد (المهمة في صندوق «لاحقاً» حتى snoozeUntil ثم تعود إلى returnSection)
         snoozeUntil: t.section === 'parked' && isDate(t.snoozeUntil) ? t.snoozeUntil : null,
         returnSection:
           t.section === 'parked' && isDate(t.snoozeUntil) && ACTIVE_SECTIONS.includes(t.returnSection)

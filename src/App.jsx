@@ -8,6 +8,7 @@ import YearPage from './pages/YearPage.jsx';
 import SettingsSheet from './pages/SettingsSheet.jsx';
 import { ShellContext } from './shell.js';
 import { useApp } from './store/AppContext.jsx';
+import { staleGoals, staleMilestones, staleWeekly } from './logic/carryover.js';
 import { useUI } from './store/UIContext.jsx';
 import { SW_UPDATE_EVENT, applyUpdate } from './registerSW.js';
 
@@ -91,6 +92,14 @@ export default function App() {
   }, [toast]);
 
   const shell = useMemo(() => ({ openSettings: () => setSettingsOpen(true), goTo }), [goTo]);
+  const pending = useMemo(
+    () => ({
+      week: staleWeekly(state).length > 0,
+      month: staleMilestones(state).length > 0,
+      year: staleGoals(state).length > 0,
+    }),
+    [state]
+  );
   const Page = PAGES[tab];
 
   return (
@@ -102,6 +111,7 @@ export default function App() {
       <BottomNav
         tab={tab}
         onSelect={goTo}
+        pending={pending}
         onAdd={() => setAddRequest((prev) => ({ tab, n: prev.tab === tab ? prev.n + 1 : 1 }))}
       />
 

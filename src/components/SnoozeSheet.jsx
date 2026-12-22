@@ -8,7 +8,7 @@ import { useApp, useActiveDay } from '../store/AppContext.jsx';
 import { useUI } from '../store/UIContext.jsx';
 
 /**
- * تأجيل مهمة إلى تاريخ محدد: تنتظر في صندوق المؤجل، ثم تعود وحدها إلى القسم المختار في موعدها
+ * تأجيل مهمة إلى تاريخ محدد: تنتظر في صندوق «لاحقاً»، ثم تعود وحدها إلى القسم المختار في موعدها
  */
 export default function SnoozeSheet({ task, onClose }) {
   const { state, actions } = useApp();
@@ -80,7 +80,7 @@ export default function SnoozeSheet({ task, onClose }) {
             })}
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            تنتظر المهمة في صندوق المؤجل، وتظهر وحدها في صفحة اليوم عند حلول موعدها، ويبدأ عدّاد القسم من ذلك اليوم.
+            تنتظر المهمة في صندوق «لاحقاً»، وتظهر وحدها في صفحة اليوم عند حلول موعدها، ويبدأ عدّاد القسم من ذلك اليوم.
           </p>
         </div>
       </div>

@@ -71,7 +71,7 @@ export default function TaskActionsSheet({ task, onClose, onToggle, onEdit, onDe
                       className={`flex items-center gap-2 rounded-2xl border px-3 py-3 text-start text-sm font-medium transition active:scale-[0.98] ${section.soft} ${section.border} ${section.text}`}
                     >
                       <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${section.dot}`} />
-                      {key === 'parked' ? section.short : section.label}
+                      {section.label}
                     </button>
                   );
                 })}

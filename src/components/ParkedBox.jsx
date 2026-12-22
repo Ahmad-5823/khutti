@@ -51,7 +51,7 @@ export default function ParkedBox({ tasks, onToggle, onOpen, onAdd }) {
         <div className="animate-fade-in px-1 pb-2">
           {tasks.length === 0 && (
             <p className="px-4 pb-3 text-sm text-slate-500 dark:text-slate-400">
-              الصندوق فارغ. المهام المؤجلة أو المستبعدة تظهر هنا.
+              الصندوق فارغ. ما تؤجله أو تستبعده يظهر هنا.
             </p>
           )}
 
@@ -88,7 +88,7 @@ export default function ParkedBox({ tasks, onToggle, onOpen, onAdd }) {
             onClick={() => onAdd('parked')}
             className="mx-3 mb-1 mt-1 text-xs font-semibold text-slate-500 underline-offset-4 active:underline dark:text-slate-400"
           >
-            + إضافة مهمة مؤجلة
+            + إضافة مهمة إلى «لاحقاً»
           </button>
         </div>
       )}
